@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circular Digital Clock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #2c3036; /* Dark slate background */
+            color: #ffffff;
+        }
+
+        .clock-container {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .time-box {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* SVG Circular Progress Styles */
+        svg {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            transform: rotate(-90deg); /* Start animation from the top */
+        }
+
+        svg circle {
+            width: 100%;
+            height: 100%;
+            fill: transparent;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transform: translate(5px, 5px);
+        }
+
+        /* Background track circle */
+        svg circle:nth-child(1) {
+            stroke: #1e2124;
+        }
+
+        /* Colored moving circle */
+        svg circle:nth-child(2) {
+            stroke-dasharray: 628; /* 2 * PI * r (r=100) */
+            stroke-dashoffset: 628;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+
+        /* Dot indicators on the circles */
+        .dot {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .dot::before {
+            content: '';
+            position: absolute;
+            top: -2px; /* Center alignment with the 6px stroke */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        /* Color configurations matching the image */
+        #hours-circle { stroke: #ff2972; filter: drop-shadow(0 0 8px #ff2972); }
+        #hours-box .dot::before { background: #ff2972; box-shadow: 0 0 15px #ff2972; }
+
+        #minutes-circle { stroke: #fee800; filter: drop-shadow(0 0 8px #fee800); }
+        #minutes-box .dot::before { background: #fee800; box-shadow: 0 0 15px #fee800; }
+
+        #seconds-circle { stroke: #04fc43; filter: drop-shadow(0 0 8px #04fc43); }
+        #seconds-box .dot::before { background: #04fc43; box-shadow: 0 0 15px #04fc43; }
+
+        /* Text Styling inside the circles */
+        .text-container {
+            text-align: center;
+            z-index: 5;
+        }
+
+        .number {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888e96;
+            margin-top: -5px;
+        }
+
+        /* AM/PM Styling */
+        .ampm {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-left: 10px;
+            align-self: center;
+            margin-top: -35px; /* Adjusting height to match the image layout */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div class="time-box" id="hours-box">
+            <div class="dot" id="hours-dot"></div>
+            <svg>
+                <circle cx="100" cy="100" r="100"></circle>
+                <circle cx="100" cy="100" r="100" id="hours-circle"></circle>
+            </svg>
+            <div class="text-container">
+                <div class="number" id="hours">00</div>
+                <div class="label">Hours</div>
+            </div>
+        </div>
+
+        <div class="time-box" id="minutes-box">
+            <div class="dot" id="minutes-dot"></div>
+            <svg>
+                <circle cx="100" cy="100" r="100"></circle>
+                <circle cx="100" cy="100" r="100" id="minutes-circle"></circle>
+            </svg>
+            <div class="text-container">
+                <div class="number" id="minutes">00</div>
+                <div class="label">Minutes</div>
+            </div>
+        </div>
+
+        <div class="time-box" id="seconds-box">
+            <div class="dot" id="seconds-dot"></div>
+            <svg>
+                <circle cx="100" cy="100" r="100"></circle>
+                <circle cx="100" cy="100" r="100" id="seconds-circle"></circle>
+            </svg>
+            <div class="text-container">
+                <div class="number" id="seconds">00</div>
+                <div class="label">Seconds</div>
+            </div>
+        </div>
+
+        <div class="ampm" id="ampm">PM</div>
+    </div>
+
+    <script>
+        function updateClock() {
+            // Get current time
+            const now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            let s = now.getSeconds();
+            
+            // Determine AM or PM
+            const ampmValue = h >= 12 ? 'PM' : 'AM';
+            
+            // Convert to 12-hour format
+            h = h % 12;
+            h = h ? h : 12; // if hour is 0, make it 12
+
+            // Add leading zero if number is single digit
+            const displayH = h < 10 ? '0' + h : h;
+            const displayM = m < 10 ? '0' + m : m;
+            const displayS = s < 10 ? '0' + s : s;
+
+            // Update Text content
+            document.getElementById('hours').innerText = displayH;
+            document.getElementById('minutes').innerText = displayM;
+            document.getElementById('seconds').innerText = displayS;
+            document.getElementById('ampm').innerText = ampmValue;
+
+            // Circle circumference calculation (2 * PI * r) where r = 100
+            const maxCircumference = 628; 
+
+            // Calculate stroke offsets
+            const hoursOffset = maxCircumference - (maxCircumference * h) / 12;
+            const minutesOffset = maxCircumference - (maxCircumference * m) / 60;
+            const secondsOffset = maxCircumference - (maxCircumference * s) / 60;
+
+            // Apply offsets to SVG circles
+            document.getElementById('hours-circle').style.strokeDashoffset = hoursOffset;
+            document.getElementById('minutes-circle').style.strokeDashoffset = minutesOffset;
+            document.getElementById('seconds-circle').style.strokeDashoffset = secondsOffset;
+
+            // Rotate the glowing dots to follow the circles
+            document.getElementById('hours-dot').style.transform = `rotate(${h * 30}deg)`; // 360 / 12 = 30
+            document.getElementById('minutes-dot').style.transform = `rotate(${m * 6}deg)`; // 360 / 60 = 6
+            document.getElementById('seconds-dot').style.transform = `rotate(${s * 6}deg)`; // 360 / 60 = 6
+        }
+
+        // Run the clock immediately and update every second
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
